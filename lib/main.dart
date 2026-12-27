@@ -199,11 +199,14 @@ class Shell extends State<App>
   }
 
   OverlayEntry? banner;
+  Timer? hideNotice;
+  final homeCatch = [0, 0];
   void toast(String s) {
+    hideNotice?.cancel();
     banner?.remove();
     final item = OverlayEntry(
       builder: (context) => Positioned(
-        top: MediaQuery.paddingOf(context).top + 66,
+        top: MediaQuery.paddingOf(context).top + (tab == 2 ? 142 : 66),
         left: 24,
         right: 24,
         child: IgnorePointer(
@@ -241,7 +244,7 @@ class Shell extends State<App>
     );
     banner = item;
     nav.currentState!.overlay!.insert(item);
-    Future.delayed(const Duration(milliseconds: 1050), () {
+    hideNotice = Timer(const Duration(milliseconds: 1050), () {
       if (mounted && banner == item) {
         item.remove();
         banner = null;
@@ -268,6 +271,7 @@ class Shell extends State<App>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
+    hideNotice?.cancel();
     g.removeListener(update);
     for (final a in sounds) {
       a.dispose();
@@ -623,7 +627,10 @@ class Shell extends State<App>
               top: 0,
               width: 1,
               height: max(0, drop * center - size * .2),
-              child: ColoredBox(color: sub),
+              child: Opacity(
+                opacity: 1 - fade,
+                child: ColoredBox(color: sub),
+              ),
             ),
           if (home)
             Positioned(
@@ -631,18 +638,20 @@ class Shell extends State<App>
               left: w * .33,
               right: w * .33,
               height: 14,
-              child: Opacity(
-                opacity: fade,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(100),
-                    boxShadow: [
-                      BoxShadow(
-                        color: fg.withValues(alpha: .08),
-                        blurRadius: 14,
-                        spreadRadius: -2,
+              child: ClipOval(
+                child: Opacity(
+                  opacity: fade,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          fg.withValues(alpha: .13),
+                          fg.withValues(alpha: 0),
+                        ],
+                        radius: 5.2,
+                        transform: const GradientRotation(0),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -661,8 +670,8 @@ class Shell extends State<App>
               animation: wind,
               builder: (_, child) => Transform.translate(
                 offset: Offset(
-                  home ? sin(wind.value * pi * 2) * 6 : 0,
-                  home ? sin(wind.value * 4 * pi) * 3 : 0,
+                  home ? sin(wind.value * pi * 2) * 6 * ambient : 0,
+                  home ? sin(wind.value * 4 * pi) * 3 * ambient : 0,
                 ),
                 child: Transform.rotate(
                   angle: home ? sin(wind.value * pi * 2) * .048 : 0,
@@ -774,15 +783,17 @@ class Shell extends State<App>
                         ),
                       ),
                       for (int i = 0; i < 2; i++)
-                        Positioned(
-                          left: w * (i == 0 ? 0.21 : .8) - 24,
-                          top: top + field * (i == 0 ? 0.44 : .77) - 24,
-                          child: fly(i == 0 ? 0 : 4, () {
-                            g.spawn(i);
-                            g.capture();
-                            feedback(1);
-                          }),
-                        ),
+                        if (g.last >= homeCatch[i])
+                          Positioned(
+                            left: w * (i == 0 ? 0.21 : .8) - 24,
+                            top: top + field * (i == 0 ? 0.44 : .77) - 24,
+                            child: fly(i == 0 ? 0 : 4, () {
+                              homeCatch[i] = g.last + 12000;
+                              g.spawn(i == 0 ? 0 : 4);
+                              g.capture();
+                              feedback(1);
+                            }),
+                          ),
                       Positioned(
                         bottom: 0,
                         left: 0,
@@ -902,7 +913,10 @@ class Shell extends State<App>
                     builder: (_, v, child) => Opacity(
                       opacity: 1 - v * v,
                       child: Transform.translate(
-                        offset: Offset(0, -60 * v * motion),
+                        offset: Offset(
+                          ((a.id % 5) - 2) * 24 * v * motion,
+                          -76 * v * motion,
+                        ),
                         child: Stack(
                           alignment: Alignment.center,
                           clipBehavior: Clip.none,
@@ -923,7 +937,10 @@ class Shell extends State<App>
                     ),
                     child: Center(
                       child: Container(
-                        color: colors.surface,
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: fit(txt(a.value, 22, w: 900)),
                       ),
