@@ -1,0 +1,47 @@
+name: SpiderClicker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['lib/**','test/**','pubspec.*','assets/**','android/**','ios/**']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        if: runner.os == 'Linux'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+        if: runner.os == 'Linux'
+      - run: flutter test
+        if: runner.os == 'Linux'
+      - run: flutter build apk --release
+        if: runner.os == 'Linux'
+      - name: Build unsigned iOS
+        if: runner.os == 'macOS'
+        run: |
+          flutter build ios --release --no-codesign
+          ditto -c -k --keepParent build/ios/iphoneos/Runner.app SpiderClicker-iOS-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpiderClicker-${{ runner.os == 'Linux' && 'Android' || 'iOS-unsigned' }}
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            SpiderClicker-iOS-unsigned.zip
+          if-no-files-found: error
