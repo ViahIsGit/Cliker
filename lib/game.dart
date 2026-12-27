@@ -113,7 +113,9 @@ class Game extends ChangeNotifier {
   int get cap => 8 + 2 * tree[5] + level[22];
   int get seconds => 15 + level[20] + 2 * tree[7];
   int get essence => silk < b(1000000) ? 0 : silk.toString().length - 6;
-  int get evolutionCost => 3 + stage * 3;
+  // A short first session, followed by longer-term metamorphoses.
+  static const shardCosts = [0, 3, 9, 22, 52, 120, 290, 680, 1600, 3800];
+  int get evolutionCost => stage == 9 ? 0 : shardCosts[stage + 1];
   int requirement(int i) => 1 + rank(i) * 2 + (group(i) == 2 ? 2 : 0);
   int limit(int i) =>
       group(i) == 2 ? [15, 20, 30, 100, 40, 20, 25][i - 18] : 1000;

@@ -42,22 +42,26 @@ class _Mini extends State<Mini> {
     roll();
     if (id == 3) extend();
     if (id != 3) {
-      timer = Timer.periodic(const Duration(milliseconds: 40), (_) {
-        frame++;
-        if (id == 2) {
-          if (frame % 15 == 1) drops.add((lane: rng.nextInt(3), start: frame));
-          for (final d in drops) {
-            if (frame - d.start == 46) {
-              if (d.lane == lane) {
-                lives--;
-              } else {
-                score++;
+      timer = Timer.periodic(const Duration(milliseconds: 40), (timer) {
+        while (frame < timer.tick && !done) {
+          frame++;
+          if (id == 2) {
+            if (frame % 15 == 1) {
+              drops.add((lane: rng.nextInt(3), start: frame));
+            }
+            for (final d in drops) {
+              if (frame - d.start == 46) {
+                if (d.lane == lane) {
+                  lives--;
+                } else {
+                  score++;
+                }
               }
             }
+            drops.removeWhere((d) => frame - d.start > 54);
           }
-          drops.removeWhere((d) => frame - d.start > 54);
+          if (frame >= 750 || lives == 0) finish();
         }
-        if (frame >= 750 || lives == 0) finish();
         if (mounted) setState(() {});
       });
     }

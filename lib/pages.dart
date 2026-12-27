@@ -234,7 +234,7 @@ extension Pages on Shell {
       const SizedBox(height: 16),
       if (g.stage < 9)
         button(
-          'Evoluir  ·  ${g.evolutionCost} fragmentos',
+          'Evoluir  ·  ${fmt(g.evolutionCost)} fragmentos',
           g['shards'] >= g.evolutionCost
               ? () {
                   feedback(2);
@@ -249,7 +249,9 @@ extension Pages on Shell {
           stages[i],
           image: Spider(size: 54, stage: i),
           end: txt('×${i + 1}', 16, c: i <= g.stage ? fg : sub),
-          note: i <= g.stage ? 'Desbloqueada' : '${3 * i} fragmentos',
+          note: i <= g.stage
+              ? 'Desbloqueada'
+              : '${fmt(Game.shardCosts[i])} fragmentos',
         ),
     ],
     if (section == 1) ...[

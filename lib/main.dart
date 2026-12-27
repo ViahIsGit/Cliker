@@ -846,7 +846,7 @@ class Shell extends State<App>
                       Expanded(
                         child: fit(
                           txt(
-                            'Teia Viva   ${g.taps % 8}/8   ·   ${g.taps ~/ 8} ciclos',
+                            'Teia Viva   ${g.taps % 8}/8   ·   ${g.taps ~/ 8} ${g.taps ~/ 8 == 1 ? 'ciclo' : 'ciclos'}',
                             14,
                           ),
                         ),

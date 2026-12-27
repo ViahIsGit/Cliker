@@ -103,7 +103,7 @@ String english(String input) {
       .replaceAll('Nv.', 'Lv.')
       .replaceAll('Aranha', 'Spider')
       .replaceAll('Teia Viva', 'Living web')
-      .replaceAll('ciclos', 'cycles')
+      .replaceAll('ciclo', 'cycle')
       .replaceAll('Comprar', 'Buy')
       .replaceAll('fragmentos', 'shards')
       .replaceAll('cristais', 'crystals');
