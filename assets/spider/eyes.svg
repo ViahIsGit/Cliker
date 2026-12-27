@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><ellipse transform="matrix(0.1063 -0.9943 0.9943 0.1063 -27.3768 120.7793)" style="fill:#090909;" cx="53.5" cy="75.62" rx="4.47" ry="3.73"/>
+<ellipse style="fill:#090909;" cx="66.31" cy="77.21" rx="3.73" ry="4.47"/>
+<ellipse transform="matrix(0.9948 -0.1016 0.1016 0.9948 -7.2674 7.8721)" style="fill:#090909;" cx="73.66" cy="75.29" rx="2.5" ry="3.39"/>
+<ellipse transform="matrix(0.1995 -0.9799 0.9799 0.1995 -32.9987 103.3898)" style="fill:#090909;" cx="46.78" cy="71.89" rx="3.39" ry="2.5"/>
+<circle cx="52.6" cy="74" r="1" fill="#fff"/><circle cx="65.5" cy="76" r="1" fill="#fff"/><circle cx="46" cy="71" r="1" fill="#fff"/><circle cx="73" cy="74" r="1" fill="#fff"/></svg>

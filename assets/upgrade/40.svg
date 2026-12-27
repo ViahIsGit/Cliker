@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round">
+<path d="M32 32 L32.00 7.00 Q40.00 18.14 53.65 19.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L53.65 19.50 Q48.00 32.00 53.65 44.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L53.65 44.50 Q40.00 45.86 32.00 57.00" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L32.00 57.00 Q24.00 45.86 10.35 44.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L10.35 44.50 Q16.00 32.00 10.35 19.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L10.35 19.50 Q24.00 18.14 32.00 7.00" fill="none" stroke="#191919" stroke-width="2.5"/>
+<g transform="translate(32 32) scale(0.55) translate(-32 -32)">
+<path d="M32 32 L32.00 7.00 Q40.00 18.14 53.65 19.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L53.65 19.50 Q48.00 32.00 53.65 44.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L53.65 44.50 Q40.00 45.86 32.00 57.00" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L32.00 57.00 Q24.00 45.86 10.35 44.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L10.35 44.50 Q16.00 32.00 10.35 19.50" fill="none" stroke="#191919" stroke-width="2.5"/>
+<path d="M32 32 L10.35 19.50 Q24.00 18.14 32.00 7.00" fill="none" stroke="#191919" stroke-width="2.5"/>
+</g>
+<path d="M4 32 H60 V45 L54 37 L42 47 L28 39 L18 46Z" fill="#BDBDBD" stroke="#191919" stroke-width="2.5"/>
+</svg>

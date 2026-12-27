@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(0 32 32)">
+<path d="M32 32 Q12 17 22 10 Q27 7 32 13 Q37 7 42 10 Q52 17 32 32Z" fill="#BDBDBD" stroke="#191919" stroke-width="2"/>
+</g>
+<g transform="rotate(90 32 32)">
+<path d="M32 32 Q12 17 22 10 Q27 7 32 13 Q37 7 42 10 Q52 17 32 32Z" fill="#BDBDBD" stroke="#191919" stroke-width="2"/>
+</g>
+<g transform="rotate(180 32 32)">
+<path d="M32 32 Q12 17 22 10 Q27 7 32 13 Q37 7 42 10 Q52 17 32 32Z" fill="#BDBDBD" stroke="#191919" stroke-width="2"/>
+</g>
+<g transform="rotate(270 32 32)">
+<path d="M32 32 Q12 17 22 10 Q27 7 32 13 Q37 7 42 10 Q52 17 32 32Z" fill="#BDBDBD" stroke="#191919" stroke-width="2"/>
+</g>
+<g transform="translate(32 32) scale(1.7)">
+<path d="M0 -6 Q1 -1 5 0 Q1 1 0 6 Q-1 1 -5 0 Q-1 -1 0 -6Z" fill="#191919"/>
+</g>
+</svg>

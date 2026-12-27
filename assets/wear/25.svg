@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(0 67 45)">
+<ellipse cx="67" cy="40" rx="2.4" ry="4" fill="#FFFFFF" stroke="#191919" stroke-width="0.9"/>
+</g>
+<g transform="rotate(60 67 45)">
+<ellipse cx="67" cy="40" rx="2.4" ry="4" fill="#FFFFFF" stroke="#191919" stroke-width="0.9"/>
+</g>
+<g transform="rotate(120 67 45)">
+<ellipse cx="67" cy="40" rx="2.4" ry="4" fill="#FFFFFF" stroke="#191919" stroke-width="0.9"/>
+</g>
+<g transform="rotate(180 67 45)">
+<ellipse cx="67" cy="40" rx="2.4" ry="4" fill="#FFFFFF" stroke="#191919" stroke-width="0.9"/>
+</g>
+<g transform="rotate(240 67 45)">
+<ellipse cx="67" cy="40" rx="2.4" ry="4" fill="#FFFFFF" stroke="#191919" stroke-width="0.9"/>
+</g>
+<g transform="rotate(300 67 45)">
+<ellipse cx="67" cy="40" rx="2.4" ry="4" fill="#FFFFFF" stroke="#191919" stroke-width="0.9"/>
+</g>
+<ellipse cx="67" cy="45" rx="2.8" ry="2.8" fill="#191919"/>
+</svg>
