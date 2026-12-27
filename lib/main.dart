@@ -60,9 +60,11 @@ class Shell extends State<App>
       soundIndex = 0,
       notice = 0;
   bool paused = false;
+  bool pressed = false;
   Timer? timer;
   final bursts = <({int id, Offset pos, String value})>[];
   int? trial;
+  int lastLanding = 0;
   BuildContext get ctx => nav.currentContext!;
   ColorScheme get colors => Theme.of(ctx).colorScheme;
   Color get fg => colors.onSurface;
@@ -80,6 +82,12 @@ class Shell extends State<App>
       ? 0
       : g.opt['motion']! / 100;
   double get ambient => g.opt['battery'] == 1 ? 0 : motion;
+  String get perTap {
+    final rest = (g.rawTap % b(4000)).toInt();
+    if (rest == 0 || g.tapValue > b(9999)) return fmt(g.tapValue);
+    return NumberFormat('0.####', locale).format(g.rawTap.toInt() / 4000);
+  }
+
   String fmt(Object n) {
     var s = n.toString();
     if (g.opt['short'] == 1 && s.length > 4) {
@@ -140,7 +148,7 @@ class Shell extends State<App>
     timer?.cancel();
     int i = 0;
     timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      if (g.opt['battery'] == 0 || i % 4 == 0) g.tick(now());
+      if ((tab == 2 && g.opt['battery'] == 0) || i % 4 == 0) g.tick(now());
       if (++i % 12 == 0) widget.vault.save(g);
     });
   }
@@ -164,6 +172,10 @@ class Shell extends State<App>
 
   void update() {
     if (!mounted) return;
+    if (g.visible && lastLanding != g.insectEnd && motion > 0) {
+      lastLanding = g.insectEnd;
+      wave.forward(from: 0);
+    }
     if (notice != g.noticeId) {
       notice = g.noticeId;
       if (g.notice.startsWith('★')) feedback(2);
@@ -405,6 +417,7 @@ class Shell extends State<App>
             if (!pop) go(tab == 2 ? -1 : 2);
           },
           child: Scaffold(
+            resizeToAvoidBottomInset: false,
             body: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 540),
@@ -507,7 +520,7 @@ class Shell extends State<App>
               : compact
               ? 105.0
               : 134.0;
-      final field = h - top - bottom;
+      final field = max(1.0, h - top - bottom);
       final size = min(w * (home ? 0.59 : .57), field * .84);
       final center = top + field * .5;
       final j = g.next;
@@ -663,10 +676,17 @@ class Shell extends State<App>
                 child: Listener(
                   key: const Key('spider'),
                   behavior: HitTestBehavior.opaque,
-                  onPointerDown: (e) => hit(
-                    e.localPosition + Offset((w - size) / 2, center - size / 2),
-                  ),
+                  onPointerUp: (_) => setState(() => pressed = false),
+                  onPointerCancel: (_) => setState(() => pressed = false),
+                  onPointerDown: (e) {
+                    pressed = true;
+                    hit(
+                      e.localPosition +
+                          Offset((w - size) / 2, center - size / 2),
+                    );
+                  },
                   child: Spider(
+                    pressed: pressed,
                     size: size,
                     stage: g.stage,
                     look: g.look,
@@ -777,6 +797,15 @@ class Shell extends State<App>
             ),
           if (!home) ...[
             Positioned(top: 0, left: 16, right: 16, child: hud(compact)),
+            if (g.last >= g['dewAt'] && g.opt['detail'] == 1)
+              Positioned(
+                left: g['scene'].isEven ? w - 62 : 14,
+                top: top + field * (.03 + .019 * (g['scene'] % 4)),
+                child: icon('gem', 'Orvalho', () {
+                  g.dew();
+                  feedback(1);
+                }, size: 21),
+              ),
             if (g.visible)
               Positioned(
                 top: top + field * g.y - 30,
@@ -1070,7 +1099,7 @@ class Shell extends State<App>
       ),
       fit(
         txt(
-          '+${fmt(g.tapValue)} por toque    ·    +${fmt(g.rate)}/s    ·    ${NumberFormat('0.#', locale).format(g.multi10 / 10)}× combo',
+          '+$perTap por toque    ·    +${fmt(g.rate)}/s    ·    ${NumberFormat('0.#', locale).format(g.multi10 / 10)}× combo',
           15,
           w: 800,
         ),

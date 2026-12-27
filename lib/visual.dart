@@ -132,7 +132,7 @@ class _Press extends State<Press> {
 class Spider extends StatefulWidget {
   final List<int> look;
   final int stage, combo, jump, transform;
-  final bool asleep, rage;
+  final bool asleep, rage, pressed;
   final double intensity, size;
   const Spider({
     super.key,
@@ -144,6 +144,7 @@ class Spider extends StatefulWidget {
     this.transform = 0,
     this.intensity = 0,
     this.asleep = false,
+    this.pressed = false,
     this.rage = false,
   });
   @override
@@ -221,7 +222,7 @@ class _Spider extends State<Spider> with TickerProviderStateMixin {
         builder: (_, child) {
           final t = cycle.value * 12 * pi * 2,
               k = widget.intensity,
-              p = spring.value * k;
+              p = (spring.value - (widget.pressed ? 0.35 : 0)) * k;
           final breath = sin(t * (widget.asleep ? 0.25 : .5)) * k;
           final speed = widget.rage
               ? 4

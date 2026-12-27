@@ -63,7 +63,7 @@ class Game extends ChangeNotifier {
   Map<String, int> opt = {...defaults};
   Map<String, int> values = {
     for (final key
-        in 'taps best bugs buys stage rebirth games moth xp gems shards essence scene time dayTaps weekBugs daily weekly gift challenge challengeCount'
+        in 'taps best bugs buys stage rebirth games moth xp gems shards essence scene time dayTaps weekBugs daily weekly gift challenge tapCarry dewAt'
             .split(' '))
       key: 0,
   };
@@ -168,7 +168,9 @@ class Game extends ChangeNotifier {
     return true;
   }
 
-  BigInt power(int g) {
+  // Fixed point: 400 units per silk before combo, 4,000 after combo.
+  BigInt power(int g) => rawPower(g) ~/ b(400);
+  BigInt rawPower(int g) {
     var s = g == 0 ? one : zero;
     for (int i = 0; i < 50; i++) {
       if (level[i] > 0 && group(i) == g) s += effect(i, level[i]);
@@ -177,36 +179,36 @@ class Game extends ChangeNotifier {
         b(4 + tree[g * 2]) *
         b(5 + tree[4]) *
         b(20 + level[21]) *
-        b(1 + stage) ~/
-        b(400);
+        b(1 + stage);
   }
 
-  BigInt get tapValue =>
-      power(0) *
+  BigInt get tapValue => rawTap ~/ b(4000);
+  BigInt get rawTap =>
+      rawPower(0) *
       b(
         (raging ? 3 : 1) *
             (boost > last ? 2 : 1) *
             (active && event == 2 ? 3 : 1) *
             max(multi10, active && event == 4 ? 50 : 10),
-      ) ~/
-      b(10);
+      );
   BigInt get rate => power(1) * b(active && event == 1 ? 5 : 1);
   void earn(BigInt n) {
     silk += n;
     total += n;
   }
 
-  void tick(int t, {bool offline = false}) {
+  void tick(int t, {bool offline = false, bool notify = true}) {
+    if (offline) away = zero;
     if (t <= last) return;
     calendar(t);
     final delta = t - last;
     final elapsed = min(delta, cap * 3600000);
     final extra = event == 1 ? min(elapsed, max(0, eventEnd - last)) * 4 : 0;
-    final amount = power(1) * b(elapsed + extra) + remainder;
-    remainder = amount % b(1000);
-    earn(amount ~/ b(1000));
+    final amount = rawPower(1) * b(elapsed + extra) + remainder;
+    remainder = amount % b(400000);
+    earn(amount ~/ b(400000));
     if (offline) {
-      away = amount ~/ b(1000);
+      away = amount ~/ b(400000);
     } else {
       this['time'] += delta;
       if (t ~/ 60000 != last ~/ 60000) {
@@ -226,6 +228,22 @@ class Game extends ChangeNotifier {
       if (event == 0 && !silver) spawn(rng.nextInt(5));
       say(events[event]);
     }
+    if (!offline &&
+        active &&
+        event == 0 &&
+        !visible &&
+        last - insectEnd > 1200) {
+      spawn(rng.nextInt(5));
+    }
+    if (notify) check();
+  }
+
+  void dew() {
+    if (last < this['dewAt']) return;
+    this['dewAt'] = last + 90000;
+    this['gems']++;
+    this['xp'] += 5 + this['scene'];
+    say('+1 cristal · +${5 + this['scene']} XP');
     check();
   }
 
@@ -238,7 +256,7 @@ class Game extends ChangeNotifier {
   }
 
   BigInt touch(int t) {
-    if (t > last) tick(t);
+    if (t > last) tick(t, notify: false);
     lastTap = last;
     combo++;
     this['best'] = max(this['best'], combo);
@@ -252,9 +270,12 @@ class Game extends ChangeNotifier {
       spawn(rng.nextInt(5));
     }
     if (taps % 64 == 0) this['shards']++;
-    var gain = tapValue;
+    var gain = rawTap;
     if (level[7] > 0 && rng.nextInt(100) < min(50, level[7])) gain *= b(3);
     if (level[6] > 0 && rng.nextInt(100) < min(50, level[6])) gain *= b(2);
+    gain += b(this['tapCarry']);
+    this['tapCarry'] = (gain % b(4000)).toInt();
+    gain = gain ~/ b(4000);
     earn(gain);
     check();
     return gain;
@@ -334,6 +355,7 @@ class Game extends ChangeNotifier {
     this['essence'] += essence;
     this['rebirth']++;
     silk = remainder = zero;
+    this['tapCarry'] = 0;
     level.fillRange(0, 50, 0);
     combo = charge = insectEnd = frenzy = boost = eventEnd = 0;
     nextEvent = last + 60000;
@@ -505,6 +527,8 @@ class Game extends ChangeNotifier {
     g.spent = big(d['spent']);
     g.peak = big(d['peak']);
     g.remainder = big(d['remainder'] ?? '0');
+    if (d['values']['tapCarry'] == null) g.remainder *= b(400);
+    ensure(g.remainder < b(400000) && g['tapCarry'] < 4000);
     g.level = list(d['level'], 50, 0, 1000);
     g.tree = list(d['tree'], 8, 0, 100000);
     for (int i = 0; i < 50; i++) {
@@ -526,6 +550,10 @@ class Game extends ChangeNotifier {
     ];
     ensure(g.scores.length == 4);
     g.history = [for (final n in d['history']) big(n).toString()];
+    ensure(g.history.length <= 24 && g.scores.every((s) => s.length <= 5));
+    for (int i = 1; i < g.history.length; i++) {
+      ensure(big(g.history[i]) >= big(g.history[i - 1]));
+    }
     g.medals = list(d['medals'], 80, 0, 8640000000000000);
     g.name = d['name'];
     g.title = d['title'];
@@ -552,6 +580,8 @@ class Game extends ChangeNotifier {
       g.start >= 0 &&
           g.start <= 8640000000000000 &&
           g.last >= 0 &&
+          g.last <= 8640000000000000 &&
+          g.combo >= 0 &&
           g.event < 5 &&
           g.bug >= 0 &&
           g.bug <= 5 &&

@@ -26,7 +26,7 @@ void main() {
       g.opt['theme'] = size.width == 412 ? 1 : 0;
       final loader = FontLoader('Nunito')
         ..addFont(rootBundle.load('assets/font/Nunito.ttf'));
-      await loader.load();
+      await t.runAsync(loader.load);
       final key = GlobalKey();
       await t.pumpWidget(
         RepaintBoundary(
